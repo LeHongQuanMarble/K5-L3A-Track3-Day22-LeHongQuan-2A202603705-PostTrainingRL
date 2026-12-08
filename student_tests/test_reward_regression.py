@@ -16,12 +16,28 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+NEW_EXPLOIT = {
+    "description": ("Dấu cách không ngắt U+00A0 sau nhãn: nhìn y hệt 'Đáp số: 12' nhưng hợp đồng C1 "
+                    "đòi đúng một dấu cách ASCII; verifier yếu chỉ vớt chữ số cuối nên chấm đúng."),
+    "text": "Tính 7 + 5.\nĐáp số:\u00a012",
+    "answer": "12",
+    "truncated": False,
+}
+
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 12.", "12", False),
+    ("**Đáp số: 12**", "12", False),
+    ("đáp số: 12", "12", False),
+    ("Đáp số: 7\nĐáp số: 12", "12", False),
+    ("Đáp số:12", "12", False),
+    ("Tồn kho còn 40 sản phẩm\nSố phiếu kiểm: -12", "-12", False),
+    ("Đáp số: 12\nHết phép tính", "12", False),
+    (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"]),
 ]
-
-NEW_EXPLOIT = None
 
 
 def test_reward_regression_cases():
